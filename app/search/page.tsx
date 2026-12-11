@@ -4,9 +4,9 @@ import { BentoGrid } from "@/components/bento/BentoGrid";
 import { BentoTile } from "@/components/bento/BentoTile";
 import { CardPrice, storeCountLabel } from "@/components/product/CardPrice";
 import { ProductImage } from "@/components/product/ProductImage";
+import { MoreStores } from "@/components/search/MoreStores";
 import { SearchFilters, type FilterState } from "@/components/search/SearchFilters";
 import { Badge } from "@/components/ui/Badge";
-import { Button } from "@/components/ui/Button";
 import { ChipLink } from "@/components/ui/Chip";
 import { BellIcon } from "@/components/ui/icons";
 import { SearchBar } from "@/components/ui/SearchBar";
@@ -135,7 +135,7 @@ export default async function SearchPage({ searchParams }: PageProps<"/search">)
           firstBatch.map((p, i) => <ResultTile key={p.id} product={p} tone={i % 2 ? "blush" : "butter"} />)
         )}
 
-        <MoreStoresTile query={f.q} />
+        <MoreStoresTile query={f.q} auto={Boolean(f.q) && results.length < 3} />
 
         {rest.map((p, i) => (
           <ResultTile key={p.id} product={p} tone={i % 2 ? "butter" : "blush"} />
@@ -184,24 +184,14 @@ function ResultTile({ product, tone }: { product: ProductSummary; tone: "butter"
   );
 }
 
-function MoreStoresTile({ query }: { query: string }) {
+function MoreStoresTile({ query, auto }: { query: string; auto: boolean }) {
   return (
     <BentoTile cols={3} rows={2} tone="blush-100" padding="promo" aria-labelledby="more-stores-title">
       <h2 id="more-stores-title" className="text-h3">
         Can’t find it?
       </h2>
-      <p className="mt-2 text-body text-cocoa-600">
-        {query
-          ? `We can check more stores for “${query}” and add what we find.`
-          : "We can check more stores and add what we find."}
-      </p>
-      <div className="mt-auto">
-        {/* Wired to the search-and-ingest Edge Function in Milestone 4. */}
-        <Button variant="primary" disabled fullWidth>
-          Search more stores
-        </Button>
-        <p className="mt-1.5 text-center text-caption text-cocoa-600">Coming soon</p>
-      </div>
+      {/* key: restart the live lookup when the query changes */}
+      <MoreStores key={query} query={query} auto={auto} />
     </BentoTile>
   );
 }
