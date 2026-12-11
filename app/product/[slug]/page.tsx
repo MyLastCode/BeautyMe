@@ -38,7 +38,7 @@ function sortListings(listings: Listing[]) {
     const aOut = !a.in_stock || a.current_price == null;
     const bOut = !b.in_stock || b.current_price == null;
     if (aOut !== bOut) return aOut ? 1 : -1;
-    return (a.current_price ?? 0) - (b.current_price ?? 0);
+    return (a.current_price ?? 0) - (b.current_price ?? 0) || (a.shipping_cost ?? 0) - (b.shipping_cost ?? 0);
   });
 }
 
