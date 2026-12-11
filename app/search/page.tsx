@@ -186,7 +186,8 @@ function ResultTile({ product, viewer, tone }: { product: ProductSummary; viewer
         </h2>
         <p className="mt-auto pt-2 text-small font-medium text-cocoa-600">{storeCountLabel(product)}</p>
       </Link>
-      {product.id && (
+      {/* An alert needs a current price to compare against, so unpriced products get none yet. */}
+      {product.is_priced && (
         <div className="absolute right-8 top-8 z-10 rounded-full shadow-tile">
           <SetAlertModal
             productId={product.id}

@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { AlertForm } from "@/components/alerts/AlertForm";
 import { BentoGrid } from "@/components/bento/BentoGrid";
 import { BentoTile } from "@/components/bento/BentoTile";
+import { CheckPrices } from "@/components/product/CheckPrices";
 import { PriceChart } from "@/components/product/PriceChart";
 import { ProductImage } from "@/components/product/ProductImage";
 import { RetailerRow, shippingNote } from "@/components/product/RetailerRow";
@@ -47,7 +48,7 @@ export default async function ProductPage({ params, searchParams }: PageProps<"/
   const detail = await getProductDetail(slug);
   if (!detail || detail.variants.length === 0) notFound();
 
-  const { product, variants, history, low90ByVariant, similar } = detail;
+  const { product, isPriced, lookupFailedAt, variants, history, low90ByVariant, similar } = detail;
   const variantParam = typeof sp.variant === "string" ? sp.variant : undefined;
   const variant =
     variants.find((v) => v.id === variantParam) ?? variants.find((v) => v.is_default) ?? variants[0];
@@ -120,7 +121,18 @@ export default async function ProductPage({ params, searchParams }: PageProps<"/
         {/* Best price — c6 r0, 3×2 */}
         <BentoTile cols={3} rows={2} tone="butter-100" aria-labelledby="best-price-title">
           <h2 id="best-price-title" className="sr-only">Best price</h2>
-          {best && bestPrice != null ? (
+          {!isPriced ? (
+            <>
+              <p className="font-display text-h3">Compare prices</p>
+              {lookupFailedAt ? (
+                <p className="mt-2 text-body text-cocoa-600">
+                  We looked, but couldn’t find this at the stores we check. We’ll try again later.
+                </p>
+              ) : (
+                <CheckPrices productId={product.id} />
+              )}
+            </>
+          ) : best && bestPrice != null ? (
             <>
               <Badge variant="lowest" className="self-start">Lowest price</Badge>
               <p className="mt-3 text-price-l font-semibold tabular-nums">{formatMoney(bestPrice)}</p>
@@ -167,15 +179,22 @@ export default async function ProductPage({ params, searchParams }: PageProps<"/
             <h2 id="alert-title" className="text-h3">Want it cheaper?</h2>
           </div>
           <div className="mt-4 flex flex-1 flex-col">
-            <AlertForm
-              key={variant.id}
-              variantId={variant.id}
-              currentPrice={bestPrice}
-              returnTo={returnTo}
-              signedIn={Boolean(user)}
-              email={user?.email}
-              existing={myAlert ? { mode: myAlert.alertType, target: myAlert.targetPrice } : null}
-            />
+            {!isPriced ? (
+              <p className="text-body text-cocoa-600">
+                Once we’ve checked prices for this product, you can set an alert here and we’ll email you
+                when it drops.
+              </p>
+            ) : (
+              <AlertForm
+                key={variant.id}
+                variantId={variant.id}
+                currentPrice={bestPrice}
+                returnTo={returnTo}
+                signedIn={Boolean(user)}
+                email={user?.email}
+                existing={myAlert ? { mode: myAlert.alertType, target: myAlert.targetPrice } : null}
+              />
+            )}
           </div>
         </BentoTile>
 
@@ -186,7 +205,11 @@ export default async function ProductPage({ params, searchParams }: PageProps<"/
             {variantLabel && <p className="text-small text-cocoa-600">{variantLabel}</p>}
           </div>
           {listings.length === 0 ? (
-            <p className="mt-4 text-body text-cocoa-600">No stores carry this option yet.</p>
+            <p className="mt-4 text-body text-cocoa-600">
+              {isPriced
+                ? "No stores carry this option yet."
+                : "Store prices show up here once they’ve been checked."}
+            </p>
           ) : (
             <>
               <ul className="mt-3 flex flex-col gap-1">

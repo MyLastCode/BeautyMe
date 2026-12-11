@@ -111,7 +111,12 @@ export async function searchCatalog(f: SearchFilters): Promise<ProductSummary[]>
   // The RPC returns rows of v_product_summary, so the same filters apply to both.
   let query = f.q
     ? supabase.rpc("search_products", { q: f.q, max_results: 200 }).select("*")
-    : supabase.from("v_product_summary").select("*").order("name").limit(200);
+    : supabase
+        .from("v_product_summary")
+        .select("*")
+        .order("is_priced", { ascending: false })
+        .order("name")
+        .limit(200);
 
   if (f.categories.length) query = query.in("category", f.categories);
   if (f.brands.length) query = query.in("brand", f.brands);
@@ -129,7 +134,8 @@ export async function searchCatalog(f: SearchFilters): Promise<ProductSummary[]>
   if (f.sort === "price") {
     results.sort((a, b) => (a.lowest_price ?? Infinity) - (b.lowest_price ?? Infinity));
   } else if (f.sort === "discount" || (f.sort === "relevance" && !f.q)) {
-    results.sort((a, b) => discountOf(b) - discountOf(a));
+    // Priced products before ones whose prices haven't been looked up yet.
+    results.sort((a, b) => discountOf(b) - discountOf(a) || Number(b.is_priced) - Number(a.is_priced));
   }
   return results;
 }
@@ -177,6 +183,10 @@ export interface ProductDetail {
     description: string | null;
     image_url: string | null;
   };
+  /** False until a price lookup has found this product at any store. */
+  isPriced: boolean;
+  /** Last lookup that found no store, for a product that is still unpriced. */
+  lookupFailedAt: string | null;
   variants: Variant[];
   listings: Listing[];
   history: HistoryPoint[];
@@ -191,13 +201,17 @@ export async function getProductDetail(slug: string): Promise<ProductDetail | nu
 
   const supabase = createPublicClient();
 
-  const { data: product, error: pErr } = await supabase
+  const { data: row, error: pErr } = await supabase
     .from("products")
-    .select("id, slug, brand, name, category, description, image_url")
+    .select("id, slug, brand, name, category, description, image_url, serp_page_token, refresh_attempted_at")
     .eq("slug", slug)
     .maybeSingle();
   if (pErr) fail("getProductDetail.product", pErr);
-  if (!product) return null;
+  if (!row) return null;
+  // Keep Google's page token on the server: pages only need to know whether it exists.
+  const { serp_page_token, refresh_attempted_at, ...product } = row;
+  const isPriced = serp_page_token != null;
+  const lookupFailedAt = isPriced ? null : refresh_attempted_at;
 
   const { data: variants, error: vErr } = await supabase
     .from("product_variants")
@@ -261,7 +275,7 @@ export async function getProductDetail(slug: string): Promise<ProductDetail | nu
     if (row.variant_id && row.low_90d != null) low90ByVariant[row.variant_id] = row.low_90d;
   }
 
-  return { product, variants, listings, history, low90ByVariant, similar };
+  return { product, isPriced, lookupFailedAt, variants, listings, history, low90ByVariant, similar };
 }
 
 /** Sum of the price drops we alerted shoppers to in the last 7 days. */

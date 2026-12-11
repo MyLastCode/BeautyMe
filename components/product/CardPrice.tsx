@@ -8,6 +8,9 @@ import type { ProductSummary } from "@/lib/types";
  */
 export function CardPrice({ product, className }: { product: ProductSummary; className?: string }) {
   const price = product.lowest_price;
+  if (!product.is_priced) {
+    return <p className={cn("text-body font-semibold text-cocoa-500", className)}>See prices</p>;
+  }
   if (price == null) {
     return <p className={cn("text-price-m font-semibold text-cocoa-600", className)}>Out of stock</p>;
   }
@@ -27,6 +30,7 @@ export function CardPrice({ product, className }: { product: ProductSummary; cla
 }
 
 export function storeCountLabel(product: ProductSummary) {
+  if (!product.is_priced) return "Prices not checked yet";
   if (product.lowest_price == null) return "Check back soon";
   const n = product.retailer_count;
   return `Lowest of ${n} ${n === 1 ? "store" : "stores"}`;

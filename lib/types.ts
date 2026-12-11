@@ -36,6 +36,10 @@ export interface ProductSummary {
   highest_list_price: number | null;
   /** List price of the same listing that holds lowest_price (like-for-like discount). */
   best_list_price: number | null;
+  /** False for catalog products whose prices have never been looked up. */
+  is_priced: boolean;
+  /** When a price lookup ran but found no store (only for unpriced products). */
+  price_lookup_failed_at: string | null;
 }
 
 export function toSummary(row: SummaryRow): ProductSummary {
@@ -50,5 +54,7 @@ export function toSummary(row: SummaryRow): ProductSummary {
     retailer_count: row.retailer_count ?? 0,
     highest_list_price: row.highest_list_price,
     best_list_price: row.best_list_price,
+    is_priced: row.is_priced ?? true,
+    price_lookup_failed_at: row.price_lookup_failed_at,
   };
 }
