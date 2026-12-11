@@ -279,7 +279,7 @@ export default async function ProductPage({ params, searchParams }: PageProps<"/
               <li key={p.id}>
                 <Link
                   href={`/product/${p.slug}`}
-                  className="flex items-center gap-3 rounded-control bg-white p-2 transition-shadow hover:shadow-tile"
+                  className="group flex items-center gap-3 rounded-control border border-transparent bg-white p-2 card-lift"
                 >
                   <ProductImage src={p.image_url} alt="" className="size-11 shrink-0 rounded-[10px] [&_svg]:size-6" sizes="44px" />
                   <span className="min-w-0">

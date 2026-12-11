@@ -25,7 +25,7 @@ export function BentoGrid({
   return (
     <Tag
       className={cn(
-        "grid grid-cols-1 gap-4",
+        "grid grid-cols-1 gap-4 bento-enter",
         "md:grid-flow-dense md:grid-cols-6 md:gap-5",
         compact
           ? "md:auto-rows-auto xl:grid-cols-12"

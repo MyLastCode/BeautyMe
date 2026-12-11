@@ -152,7 +152,7 @@ export default async function HomePage() {
               <Link
                 href={`/search?category=${c.category}`}
                 className={cn(
-                  "flex min-h-24 flex-col justify-end rounded-media p-4 transition-colors",
+                  "flex min-h-24 flex-col justify-end rounded-media p-4 card-lift",
                   i % 2 ? "bg-blush-100 hover:bg-blush-200" : "bg-butter-100 hover:bg-butter-200",
                 )}
               >

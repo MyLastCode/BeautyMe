@@ -30,7 +30,8 @@ export function buttonClasses({
   className?: string;
 } = {}) {
   return cn(
-    "inline-flex items-center justify-center gap-2 rounded-control font-semibold transition-colors",
+    "inline-flex items-center justify-center gap-2 rounded-control font-semibold",
+    "transition-[color,background-color,border-color,transform] duration-150 active:scale-[0.97]",
     "disabled:pointer-events-none disabled:opacity-50",
     variants[variant],
     sizes[size],

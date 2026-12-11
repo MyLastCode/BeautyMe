@@ -4,10 +4,10 @@ import { cn } from "@/lib/cn";
 export type BadgeVariant = "lowest" | "discount" | "low90" | "hit";
 
 const variants: Record<BadgeVariant, string> = {
-  lowest: "bg-butter-300",
+  lowest: "bg-butter-300 badge-shine",
   discount: "bg-blush-300",
   low90: "bg-white border border-cocoa-800/10",
-  hit: "bg-white border border-cocoa-800/10",
+  hit: "bg-white border border-cocoa-800/10 animate-glow-pulse",
 };
 
 export function Badge({

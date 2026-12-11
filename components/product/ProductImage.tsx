@@ -2,6 +2,16 @@ import Image from "next/image";
 import { BottleIcon } from "@/components/ui/icons";
 import { cn } from "@/lib/cn";
 
+/** Hosts listed in next.config images.remotePatterns; other hosts load unoptimized. */
+function isOptimizable(src: string) {
+  try {
+    const { hostname } = new URL(src);
+    return hostname.endsWith(".gstatic.com") || hostname === "serpapi.com";
+  } catch {
+    return false;
+  }
+}
+
 /** Product photo, or a soft placeholder silhouette while we have no image. */
 export function ProductImage({
   src,
@@ -25,10 +35,20 @@ export function ProductImage({
       )}
     >
       {src ? (
-        <Image src={src} alt={alt} fill sizes={sizes} className="object-contain p-3" />
+        <Image
+          src={src}
+          alt={alt}
+          fill
+          sizes={sizes}
+          unoptimized={!isOptimizable(src)}
+          className="object-contain p-3 transition-transform duration-500 ease-out group-hover:scale-[1.06]"
+        />
       ) : (
         <>
-          <BottleIcon size={56} className="text-cocoa-400/60" />
+          <BottleIcon
+            size={56}
+            className="text-cocoa-400/60 transition-transform duration-500 ease-out group-hover:-rotate-6 group-hover:scale-110"
+          />
           <span className="sr-only">{alt}</span>
         </>
       )}

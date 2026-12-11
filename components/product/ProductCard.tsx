@@ -25,7 +25,7 @@ export function ProductCard({
     <Link
       href={`/product/${product.slug}`}
       className={cn(
-        "group flex flex-col rounded-card border border-cocoa-800/10 bg-white p-3 transition-shadow hover:shadow-tile",
+        "group flex flex-col rounded-card border border-cocoa-800/10 bg-white p-3 card-lift",
         className,
       )}
     >

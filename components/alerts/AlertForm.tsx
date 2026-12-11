@@ -4,6 +4,8 @@ import Link from "next/link";
 import { useActionState, useId, useState } from "react";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { Checkbox, Radio } from "@/components/ui/FormControls";
+import { SparkleIcon } from "@/components/ui/icons";
+import { SparkleBurst } from "@/components/ui/SparkleBurst";
 import { saveAlert, type SaveAlertState } from "@/lib/actions/alerts";
 import { cn } from "@/lib/cn";
 import { formatMoney } from "@/lib/format";
@@ -43,8 +45,17 @@ export function AlertForm({
 
   if (state.status === "saved") {
     return (
-      <div role="status" className="flex flex-1 flex-col gap-2">
-        <p className="text-body font-semibold">Alert saved</p>
+      <div
+        role="status"
+        className="relative flex flex-1 flex-col gap-2 rounded-control bg-white/70 p-4 animate-glow-once"
+      >
+        <p className="flex items-center gap-2.5 text-body font-semibold">
+          <span className="relative flex size-8 shrink-0 items-center justify-center rounded-full bg-blush-300 text-white animate-pop">
+            <SparkleIcon size={16} />
+            <SparkleBurst className="left-1/2 top-1/2" />
+          </span>
+          Alert saved
+        </p>
         <p className="text-small text-cocoa-600">
           {state.mode === "target" && state.target != null
             ? `We'll email you when it drops to ${formatMoney(state.target)} or less.`

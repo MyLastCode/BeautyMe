@@ -164,7 +164,7 @@ function ResultTile({ product, viewer, tone }: { product: ProductSummary; viewer
   const href = `/product/${product.slug}`;
 
   return (
-    <BentoTile cols={3} rows={2} as="article" className="group">
+    <BentoTile cols={3} rows={2} as="article" className="group card-lift">
       <Link href={href} className="flex flex-1 flex-col after:absolute after:inset-0 after:content-['']">
         <div className="relative">
           <ProductImage
