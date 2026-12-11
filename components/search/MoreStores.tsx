@@ -1,23 +1,22 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { Button } from "@/components/ui/Button";
 
 type State = "idle" | "loading" | "found" | "none" | "limited" | "paused" | "error";
 
 /**
- * "Can't find it?" tile body. Runs a live store search through /api/search,
- * automatically when the catalog had few matches, or when the shopper asks.
- * Runs in the browser after load, so crawlers never trigger paid lookups.
+ * "Can't find it?" tile body. Runs a live store search through /api/search
+ * only when the shopper clicks: every lookup can cost paid SerpApi searches,
+ * so page views (people or crawlers) never trigger one.
  */
-export function MoreStores({ query, auto }: { query: string; auto: boolean }) {
+export function MoreStores({ query, few = false }: { query: string; few?: boolean }) {
   const router = useRouter();
   const [state, setState] = useState<State>("idle");
   const [found, setFound] = useState(0);
-  const started = useRef(false);
 
-  const run = useCallback(async () => {
+  async function run() {
     setState("loading");
     try {
       const res = await fetch("/api/search", {
@@ -36,14 +35,7 @@ export function MoreStores({ query, auto }: { query: string; auto: boolean }) {
     } catch {
       setState("error");
     }
-  }, [query, router]);
-
-  useEffect(() => {
-    if (!auto || !query || started.current) return;
-    started.current = true;
-    // Defer so the effect doesn't set state synchronously.
-    queueMicrotask(run);
-  }, [auto, query, run]);
+  }
 
   if (!query) {
     return (
@@ -54,7 +46,9 @@ export function MoreStores({ query, auto }: { query: string; auto: boolean }) {
   }
 
   const message: Record<State, string> = {
-    idle: `We can check more stores for “${query}” and add what we find.`,
+    idle: few
+      ? `Not seeing the one you want? We can check more stores for “${query}”.`
+      : `We can check more stores for “${query}” and add what we find.`,
     loading: `Checking more stores for “${query}”…`,
     found: `Found ${found} ${found === 1 ? "product" : "products"}. ${found === 1 ? "It’s" : "They’re"} in your results now.`,
     none: `We checked more stores but didn’t find anything new for “${query}”.`,

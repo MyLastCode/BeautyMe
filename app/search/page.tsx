@@ -138,7 +138,7 @@ export default async function SearchPage({ searchParams }: PageProps<"/search">)
           firstBatch.map((p, i) => <ResultTile key={p.id} product={p} viewer={viewer} tone={i % 2 ? "blush" : "butter"} />)
         )}
 
-        <MoreStoresTile query={f.q} auto={Boolean(f.q) && results.length < 3} />
+        <MoreStoresTile query={f.q} few={results.length < 3} />
 
         {rest.map((p, i) => (
           <ResultTile key={p.id} product={p} viewer={viewer} tone={i % 2 ? "butter" : "blush"} />
@@ -202,14 +202,14 @@ function ResultTile({ product, viewer, tone }: { product: ProductSummary; viewer
   );
 }
 
-function MoreStoresTile({ query, auto }: { query: string; auto: boolean }) {
+function MoreStoresTile({ query, few }: { query: string; few: boolean }) {
   return (
     <BentoTile cols={3} rows={2} tone="blush-100" padding="promo" aria-labelledby="more-stores-title">
       <h2 id="more-stores-title" className="text-h3">
         Can’t find it?
       </h2>
       {/* key: restart the live lookup when the query changes */}
-      <MoreStores key={query} query={query} auto={auto} />
+      <MoreStores key={query} query={query} few={few} />
     </BentoTile>
   );
 }
