@@ -263,3 +263,14 @@ export async function getProductDetail(slug: string): Promise<ProductDetail | nu
 
   return { product, variants, listings, history, low90ByVariant, similar };
 }
+
+/** Sum of the price drops we alerted shoppers to in the last 7 days. */
+export async function getWeeklySavings(): Promise<number> {
+  "use cache";
+  cacheLife("hours");
+  cacheTag("catalog");
+
+  const { data, error } = await createPublicClient().rpc("weekly_savings");
+  if (error) fail("getWeeklySavings", error);
+  return Number(data ?? 0);
+}

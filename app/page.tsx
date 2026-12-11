@@ -7,8 +7,8 @@ import { ChipLink } from "@/components/ui/Chip";
 import { ArrowRightIcon, BellIcon } from "@/components/ui/icons";
 import { SearchBar } from "@/components/ui/SearchBar";
 import { cn } from "@/lib/cn";
-import { getCategoryCounts, getDeals, getRetailers } from "@/lib/data/catalog";
-import { initials } from "@/lib/format";
+import { getCategoryCounts, getDeals, getRetailers, getWeeklySavings } from "@/lib/data/catalog";
+import { formatMoneyWhole, initials } from "@/lib/format";
 import { popularSearches, trendingSearches } from "@/lib/site";
 
 const steps = [
@@ -24,7 +24,12 @@ function searchHref(q: string) {
 const HOME_CATEGORIES = ["skincare", "makeup", "hair", "tools", "fragrance", "nails"];
 
 export default async function HomePage() {
-  const [deals, retailers, counts] = await Promise.all([getDeals(4), getRetailers(), getCategoryCounts()]);
+  const [deals, retailers, counts, savings] = await Promise.all([
+    getDeals(4),
+    getRetailers(),
+    getCategoryCounts(),
+    getWeeklySavings(),
+  ]);
   const categoryCounts = counts.filter((c) => HOME_CATEGORIES.includes(c.category));
   const shownRetailers = retailers.slice(0, 5);
   const extraRetailers = retailers.length - shownRetailers.length;
@@ -61,7 +66,7 @@ export default async function HomePage() {
         <p className="mt-2 text-body text-cocoa-600">
           Pick a target price and we&apos;ll email or text you the moment any store goes below it.
         </p>
-        <ButtonLink href="/sign-in?next=/watchlist" className="mt-6 self-start xl:mt-auto">
+        <ButtonLink href="/watchlist" className="mt-6 self-start xl:mt-auto">
           Start a watchlist
         </ButtonLink>
       </BentoTile>
@@ -123,11 +128,17 @@ export default async function HomePage() {
         <h2 id="savings-title" className="font-sans text-body font-semibold">
           Saved by shoppers this week
         </h2>
-        {/* Placeholder until alert_notifications has real data (Milestone 5). */}
-        <p className="mt-auto text-price-l font-semibold tabular-nums" aria-label="Not available yet">
-          $—
-        </p>
-        <p className="text-small text-cocoa-600">Tallied once price alerts go live</p>
+        {savings > 0 ? (
+          <>
+            <p className="mt-auto text-price-l font-semibold tabular-nums">{formatMoneyWhole(savings)}</p>
+            <p className="text-small text-cocoa-600">in price drops our alerts caught</p>
+          </>
+        ) : (
+          <>
+            <p className="mt-auto text-h3">Your first drop is next</p>
+            <p className="text-small text-cocoa-600">Set an alert and we&apos;ll count what you save</p>
+          </>
+        )}
       </BentoTile>
 
       {/* Shop by category — c0 r4, 6×2 */}
