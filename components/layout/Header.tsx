@@ -1,6 +1,7 @@
 import Link from "next/link";
-import { ButtonLink } from "@/components/ui/Button";
+import { Suspense } from "react";
 import { SearchBar } from "@/components/ui/SearchBar";
+import { AccountNav, AccountNavFallback } from "./AccountNav";
 import { Logo } from "./Logo";
 
 const nav = [
@@ -30,9 +31,11 @@ export function Header() {
             ))}
           </ul>
         </nav>
-        <ButtonLink href="/sign-in" variant="secondary" size="sm" className="ml-auto lg:ml-0">
-          Sign in
-        </ButtonLink>
+        <div className="ml-auto lg:ml-0">
+          <Suspense fallback={<AccountNavFallback />}>
+            <AccountNav />
+          </Suspense>
+        </div>
       </div>
     </header>
   );
