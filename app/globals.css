@@ -1,0 +1,85 @@
+@import "tailwindcss";
+
+/* ─────────────── Design tokens (CLAUDE.md §5.1) ─────────────── */
+@theme {
+  --color-butter-50: #fffdf5; /* page background */
+  --color-butter-100: #fff8e1; /* yellow tiles */
+  --color-butter-200: #fdefc3;
+  --color-butter-300: #f8e3a1; /* "Lowest price" badge */
+  --color-blush-50: #fff5f7;
+  --color-blush-100: #fce4ea; /* pink tiles */
+  --color-blush-200: #f8cbd6; /* alert tile */
+  --color-blush-300: #f2afc0; /* "% off" badge, chart fill */
+  --color-cocoa-400: #a47864; /* muted text, placeholders */
+  --color-cocoa-500: #8b5e4a; /* primary buttons, links */
+  --color-cocoa-600: #6b4434; /* secondary text, hover */
+  --color-cocoa-800: #3e2a22; /* body text, footer background */
+
+  --radius-tile: 24px;
+  --radius-card: 20px;
+  --radius-search: 18px;
+  --radius-media: 16px;
+  --radius-control: 14px;
+
+  --shadow-tile: 0 4px 20px rgb(62 42 34 / 0.06);
+
+  /* Type scale: size / line-height */
+  --text-h1: 56px;
+  --text-h1--line-height: 64px;
+  --text-h2: 36px;
+  --text-h2--line-height: 44px;
+  --text-h3: 24px;
+  --text-h3--line-height: 32px;
+  --text-body-l: 18px;
+  --text-body-l--line-height: 28px;
+  --text-body: 16px;
+  --text-body--line-height: 24px;
+  --text-small: 14px;
+  --text-small--line-height: 20px;
+  --text-caption: 12px;
+  --text-caption--line-height: 16px;
+  --text-price-l: 32px;
+  --text-price-l--line-height: 40px;
+  --text-price-m: 20px;
+  --text-price-m--line-height: 28px;
+}
+
+/* Font families point at the CSS variables next/font sets on <html>. */
+@theme inline {
+  --font-display: var(--font-fraunces);
+  --font-sans: var(--font-dm-sans);
+}
+
+@layer base {
+  html {
+    background-color: var(--color-butter-50);
+    color: var(--color-cocoa-800);
+  }
+
+  body {
+    font-family: var(--font-sans);
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    font-weight: 600;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-cocoa-500);
+    outline-offset: 2px;
+  }
+
+  ::placeholder {
+    color: var(--color-cocoa-400);
+  }
+}
+
+@utility container-page {
+  width: 100%;
+  max-width: calc(1200px + 2 * 20px);
+  margin-inline: auto;
+  padding-inline: 20px;
+}
