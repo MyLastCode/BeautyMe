@@ -18,7 +18,7 @@ export default async function SettingsPage() {
   const profile = await getMyProfile();
 
   return (
-    <BentoGrid fluidRows>
+    <BentoGrid compact>
       <BentoTile cols={12} tone="butter-100" padding="promo" aria-labelledby="settings-title">
         <h1 id="settings-title" className="font-display text-h2">
           Settings
@@ -27,7 +27,7 @@ export default async function SettingsPage() {
       </BentoTile>
 
       {/* Account */}
-      <BentoTile cols={6} rows={2} aria-labelledby="account-title">
+      <BentoTile cols={6} rows={2} aria-labelledby="account-title" className="md:min-h-[300px]">
         <h2 id="account-title" className="text-h3">
           Account
         </h2>
@@ -61,7 +61,7 @@ export default async function SettingsPage() {
       </BentoTile>
 
       {/* Email alerts */}
-      <BentoTile cols={3} rows={2} tone="blush-100" aria-labelledby="email-alerts-title">
+      <BentoTile cols={3} rows={2} tone="blush-100" aria-labelledby="email-alerts-title" className="md:min-h-[300px]">
         <h2 id="email-alerts-title" className="text-h3">
           Email alerts
         </h2>
@@ -85,7 +85,7 @@ export default async function SettingsPage() {
       </BentoTile>
 
       {/* Text alerts (Milestone 6) */}
-      <BentoTile cols={3} rows={2} tone="butter-200" aria-labelledby="sms-alerts-title">
+      <BentoTile cols={3} rows={2} tone="butter-200" aria-labelledby="sms-alerts-title" className="md:min-h-[300px]">
         <h2 id="sms-alerts-title" className="text-h3">
           Text alerts
         </h2>

@@ -133,15 +133,22 @@ function PriceHitCard({ alert, email }: { alert: WatchedAlert; email: string | n
           <p className="mt-1 text-body tabular-nums text-cocoa-600">{alertSummary(alert)}</p>
           <div className="mt-auto flex flex-col gap-3 pt-4">
             {alert.bestListingId && alert.bestPrice != null && (
-              <a
-                href={`/go/${alert.bestListingId}`}
-                rel="nofollow sponsored noopener"
-                target="_blank"
-                className={buttonClasses({ className: "self-start" })}
-              >
-                Buy now for {formatMoney(alert.bestPrice)}
-                {alert.bestRetailer && <span className="font-normal">at {alert.bestRetailer}</span>}
-              </a>
+              <div>
+                <a
+                  href={`/go/${alert.bestListingId}`}
+                  rel="nofollow sponsored noopener"
+                  target="_blank"
+                  className={buttonClasses()}
+                >
+                  Buy now for {formatMoney(alert.bestPrice)}
+                  {alert.bestRetailer && <span className="sr-only"> at {alert.bestRetailer} (opens in a new tab)</span>}
+                </a>
+                {alert.bestRetailer && (
+                  <p aria-hidden className="mt-1.5 text-small text-cocoa-600">
+                    at {alert.bestRetailer}
+                  </p>
+                )}
+              </div>
             )}
             <AlertActions alert={alert} email={email} />
           </div>

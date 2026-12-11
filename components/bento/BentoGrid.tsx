@@ -12,19 +12,26 @@ export function BentoGrid({
   className,
   as: Tag = "div",
   fluidRows = false,
+  compact = false,
 }: {
   children: ReactNode;
   className?: string;
   as?: "div" | "section" | "main";
   /** Let desktop rows grow past 180px, for tiles whose content length varies. */
   fluidRows?: boolean;
+  /** Rows size to their content at every width (pages not laid out on the 180px grid). */
+  compact?: boolean;
 }) {
   return (
     <Tag
       className={cn(
         "grid grid-cols-1 gap-4",
-        "md:grid-flow-dense md:grid-cols-6 md:auto-rows-[minmax(180px,auto)] md:gap-5",
-        fluidRows ? "xl:grid-cols-12" : "xl:grid-cols-12 xl:auto-rows-[180px]",
+        "md:grid-flow-dense md:grid-cols-6 md:gap-5",
+        compact
+          ? "md:auto-rows-auto xl:grid-cols-12"
+          : fluidRows
+            ? "md:auto-rows-[minmax(180px,auto)] xl:grid-cols-12"
+            : "md:auto-rows-[minmax(180px,auto)] xl:grid-cols-12 xl:auto-rows-[180px]",
         className,
       )}
     >
