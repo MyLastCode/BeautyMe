@@ -7,15 +7,9 @@ import { ChipLink } from "@/components/ui/Chip";
 import { ArrowRightIcon, BellIcon } from "@/components/ui/icons";
 import { SearchBar } from "@/components/ui/SearchBar";
 import { cn } from "@/lib/cn";
-import { formatMoneyWhole } from "@/lib/format";
-import {
-  categoryCounts,
-  popularSearches,
-  retailers,
-  savedThisWeek,
-  todaysDeals,
-  trendingSearches,
-} from "@/lib/mock-data";
+import { getCategoryCounts, getDeals, getRetailers } from "@/lib/data/catalog";
+import { initials } from "@/lib/format";
+import { popularSearches, trendingSearches } from "@/lib/site";
 
 const steps = [
   { title: "Search", text: "Find any product, brand or tool." },
@@ -27,19 +21,13 @@ function searchHref(q: string) {
   return `/search?q=${encodeURIComponent(q)}`;
 }
 
-function initials(name: string) {
-  return name
-    .replace(/[^A-Za-z ]/g, "")
-    .split(" ")
-    .map((w) => w[0])
-    .join("")
-    .slice(0, 2)
-    .toUpperCase();
-}
+const HOME_CATEGORIES = ["skincare", "makeup", "hair", "tools", "fragrance", "nails"];
 
-export default function HomePage() {
-  const deals = todaysDeals(4);
+export default async function HomePage() {
+  const [deals, retailers, counts] = await Promise.all([getDeals(4), getRetailers(), getCategoryCounts()]);
+  const categoryCounts = counts.filter((c) => HOME_CATEGORIES.includes(c.category));
   const shownRetailers = retailers.slice(0, 5);
+  const extraRetailers = retailers.length - shownRetailers.length;
 
   return (
     <BentoGrid>
@@ -119,9 +107,11 @@ export default function HomePage() {
               <span className="sr-only">{r.name}</span>
             </li>
           ))}
-          <li className="flex size-10 items-center justify-center rounded-full border-2 border-butter-200 bg-cocoa-500 text-caption font-semibold text-white">
-            +{retailers.length - shownRetailers.length}
-          </li>
+          {extraRetailers > 0 && (
+            <li className="flex size-10 items-center justify-center rounded-full border-2 border-butter-200 bg-cocoa-500 text-caption font-semibold text-white">
+              +{extraRetailers}
+            </li>
+          )}
         </ul>
         <p className="mt-auto text-small text-cocoa-600">
           {retailers.length} stores, checked every 6 hours
@@ -133,10 +123,11 @@ export default function HomePage() {
         <h2 id="savings-title" className="font-sans text-body font-semibold">
           Saved by shoppers this week
         </h2>
-        <p className="mt-auto text-price-l font-semibold tabular-nums">
-          {formatMoneyWhole(savedThisWeek)}
+        {/* Placeholder until alert_notifications has real data (Milestone 5). */}
+        <p className="mt-auto text-price-l font-semibold tabular-nums" aria-label="Not available yet">
+          $—
         </p>
-        <p className="text-small text-cocoa-600">from price-drop alerts</p>
+        <p className="text-small text-cocoa-600">Tallied once price alerts go live</p>
       </BentoTile>
 
       {/* Shop by category — c0 r4, 6×2 */}
@@ -156,7 +147,7 @@ export default function HomePage() {
               >
                 <span className="font-display text-price-m font-semibold">{c.label}</span>
                 <span className="text-small text-cocoa-600">
-                  {c.count.toLocaleString("en-US")} products
+                  {c.count.toLocaleString("en-US")} {c.count === 1 ? "product" : "products"}
                 </span>
               </Link>
             </li>
