@@ -446,6 +446,7 @@ export type Database = {
         Row: {
           brand: string | null
           category: string | null
+          best_list_price: number | null
           highest_list_price: number | null
           id: string | null
           image_url: string | null
@@ -506,6 +507,7 @@ export type Database = {
         Returns: {
           brand: string | null
           category: string | null
+          best_list_price: number | null
           highest_list_price: number | null
           id: string | null
           image_url: string | null
