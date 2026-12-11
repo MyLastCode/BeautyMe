@@ -27,7 +27,7 @@ export function SearchBar({
       method="get"
       role="search"
       className={cn(
-        "flex items-center border border-cocoa-800/10 bg-white transition-shadow focus-within:border-cocoa-500 focus-within:shadow-tile",
+        "flex shrink-0 items-center border border-cocoa-800/10 bg-white transition-shadow focus-within:border-cocoa-500 focus-within:shadow-tile",
         lg ? "h-16 rounded-search pl-5 pr-2" : "h-11 rounded-control pl-4 pr-1",
         className,
       )}

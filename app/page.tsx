@@ -42,10 +42,10 @@ export default async function HomePage() {
         <h1 id="hero-title" className="text-h2 md:text-h1">
           Find your favorites for less
         </h1>
-        <p className="mt-3 max-w-xl text-body-l text-cocoa-600">
+        <p className="mt-2 max-w-xl text-body-l text-cocoa-600">
           We compare beauty prices across top stores, so you never overpay.
         </p>
-        <SearchBar size="lg" id="hero-search" className="mt-7 max-w-[640px]" />
+        <SearchBar size="lg" id="hero-search" className="mt-6 max-w-[640px]" />
         <div className="mt-5 flex flex-wrap items-center gap-2">
           <span className="text-small font-medium text-cocoa-600">Popular:</span>
           {popularSearches.map((q) => (

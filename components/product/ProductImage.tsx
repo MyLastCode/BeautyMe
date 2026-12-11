@@ -3,17 +3,15 @@ import { ViewTransition } from "react";
 import { BottleIcon } from "@/components/ui/icons";
 import { cn } from "@/lib/cn";
 
-/** Hosts listed in next.config images.remotePatterns; other hosts load unoptimized. */
-function isOptimizable(src: string) {
-  try {
-    const { hostname } = new URL(src);
-    return hostname.endsWith(".gstatic.com") || hostname === "serpapi.com";
-  } catch {
-    return false;
-  }
+/** Our consistent version of a product photo: trimmed, centred on a white square (app/api/img). */
+export function productPhotoUrl(src: string) {
+  return `/api/img?u=${encodeURIComponent(src)}`;
 }
 
-/** Product photo, or a soft placeholder silhouette while we have no image. */
+/**
+ * Product photo on white, every one the same square framing; or a soft tinted
+ * placeholder silhouette while we have no photo.
+ */
 export function ProductImage({
   src,
   alt,
@@ -35,18 +33,18 @@ export function ProductImage({
       data-morph-src={morph && src ? src : undefined}
       className={cn(
         "relative flex items-center justify-center overflow-hidden rounded-media",
-        tone === "butter" ? "bg-butter-100" : "bg-blush-100",
+        src ? "bg-white ring-1 ring-inset ring-cocoa-800/5" : tone === "butter" ? "bg-butter-100" : "bg-blush-100",
         className,
       )}
     >
       {src ? (
         <Image
-          src={src}
+          src={productPhotoUrl(src)}
           alt={alt}
           fill
           sizes={sizes}
-          unoptimized={!isOptimizable(src)}
-          className="object-contain p-3 transition-transform duration-500 ease-out group-hover:scale-[1.06]"
+          unoptimized // already sized and compressed by /api/img
+          className="object-contain transition-transform duration-500 ease-out group-hover:scale-[1.06]"
         />
       ) : (
         <>

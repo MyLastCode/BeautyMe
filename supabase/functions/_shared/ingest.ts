@@ -45,6 +45,8 @@ export async function ingestProduct(db: SupabaseClient, input: IngestInput, reta
   const name = productName(product.title, brand);
   const size = parseSize(product.title);
   const image = product.thumbnails?.[0] ?? input.thumbnail ?? null;
+  // Every photo Google lists, so the site can pick the cleanest (see app/api/img).
+  const candidates = [...new Set([...(product.thumbnails ?? []), input.thumbnail].filter((u): u is string => !!u))].slice(0, 8);
 
   // 1. Product
   let productId = input.knownProductId ?? (await matchProduct(db, brand, name, input.googleProductId));
@@ -55,6 +57,7 @@ export async function ingestProduct(db: SupabaseClient, input: IngestInput, reta
       name,
       category: guessCategory(`${product.title} ${brand}`),
       image_url: image,
+      image_candidates: candidates,
       serp_product_id: input.googleProductId ?? null,
       serp_page_token: input.pageToken,
     });
@@ -71,6 +74,7 @@ export async function ingestProduct(db: SupabaseClient, input: IngestInput, reta
           serp_page_token: input.pageToken,
           serp_product_id: current.serp_product_id ?? input.googleProductId ?? null,
           image_url: current.image_url ?? image,
+          ...(candidates.length ? { image_candidates: candidates } : {}),
         })
         .eq("id", productId), "update product");
   }

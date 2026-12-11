@@ -359,6 +359,7 @@ export type Database = {
           description: string | null
           gtin: string | null
           id: string
+          image_candidates: string[]
           image_url: string | null
           is_tracked: boolean
           name: string
@@ -377,6 +378,7 @@ export type Database = {
           description?: string | null
           gtin?: string | null
           id?: string
+          image_candidates?: string[]
           image_url?: string | null
           is_tracked?: boolean
           name: string
@@ -394,6 +396,7 @@ export type Database = {
           description?: string | null
           gtin?: string | null
           id?: string
+          image_candidates?: string[]
           image_url?: string | null
           is_tracked?: boolean
           name?: string
