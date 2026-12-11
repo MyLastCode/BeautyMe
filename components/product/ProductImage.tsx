@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { ViewTransition } from "react";
 import { BottleIcon } from "@/components/ui/icons";
 import { cn } from "@/lib/cn";
 
@@ -19,15 +20,19 @@ export function ProductImage({
   tone = "butter",
   className,
   sizes = "240px",
+  morph,
 }: {
   src: string | null;
   alt: string;
   tone?: "butter" | "blush";
   className?: string;
   sizes?: string;
+  /** Product slug: the photo morphs between pages that show the same product. Unique per page. */
+  morph?: string;
 }) {
-  return (
+  const box = (
     <div
+      data-morph-src={morph && src ? src : undefined}
       className={cn(
         "relative flex items-center justify-center overflow-hidden rounded-media",
         tone === "butter" ? "bg-butter-100" : "bg-blush-100",
@@ -53,5 +58,11 @@ export function ProductImage({
         </>
       )}
     </div>
+  );
+  if (!morph) return box;
+  return (
+    <ViewTransition name={`product-${morph}`} share="morph" default="none">
+      {box}
+    </ViewTransition>
   );
 }

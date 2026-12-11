@@ -103,6 +103,7 @@ export default async function ProductPage({ params, searchParams }: PageProps<"/
             alt={fullName}
             className="h-56 w-full shrink-0 sm:h-auto sm:min-h-[260px] sm:w-[230px]"
             sizes="230px"
+            morph={product.slug}
           />
           <div className="flex min-w-0 flex-1 flex-col">
             <p className="text-caption font-medium uppercase tracking-wider text-cocoa-400">{product.brand}</p>
@@ -171,10 +172,10 @@ export default async function ProductPage({ params, searchParams }: PageProps<"/
         </BentoTile>
 
         {/* Price alert — c9 r0, 3×2 */}
-        <BentoTile cols={3} rows={2} tone="blush-200" id="price-alert" aria-labelledby="alert-title" className="scroll-mt-6">
+        <BentoTile cols={3} rows={2} tone="blush-200" id="price-alert" aria-labelledby="alert-title" className="group scroll-mt-6">
           <div className="flex items-center gap-2.5">
             <span className="flex size-9 items-center justify-center rounded-full bg-white text-cocoa-500">
-              <BellIcon size={18} />
+              <BellIcon size={18} className="origin-top group-hover:animate-wiggle" />
             </span>
             <h2 id="alert-title" className="text-h3">Want it cheaper?</h2>
           </div>
@@ -281,7 +282,13 @@ export default async function ProductPage({ params, searchParams }: PageProps<"/
                   href={`/product/${p.slug}`}
                   className="group flex items-center gap-3 rounded-control border border-transparent bg-white p-2 card-lift"
                 >
-                  <ProductImage src={p.image_url} alt="" className="size-11 shrink-0 rounded-[10px] [&_svg]:size-6" sizes="44px" />
+                  <ProductImage
+                    src={p.image_url}
+                    alt=""
+                    className="size-11 shrink-0 rounded-[10px] [&_svg]:size-6"
+                    sizes="44px"
+                    morph={p.slug}
+                  />
                   <span className="min-w-0">
                     <span className="line-clamp-1 text-small font-semibold">{p.name}</span>
                     <span className="text-small text-cocoa-600 tabular-nums">
@@ -309,9 +316,9 @@ export default async function ProductPage({ params, searchParams }: PageProps<"/
           <a
             href="#price-alert"
             aria-label="Set a price alert"
-            className="flex size-12 shrink-0 items-center justify-center rounded-control bg-blush-100 text-cocoa-500"
+            className="group flex size-12 shrink-0 items-center justify-center rounded-control bg-blush-100 text-cocoa-500"
           >
-            <BellIcon size={22} />
+            <BellIcon size={22} className="origin-top group-hover:animate-wiggle group-active:animate-wiggle" />
           </a>
         </div>
       )}

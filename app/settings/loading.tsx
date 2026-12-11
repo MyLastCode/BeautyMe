@@ -2,7 +2,7 @@ import { BentoGrid } from "@/components/bento/BentoGrid";
 import { BentoTile } from "@/components/bento/BentoTile";
 
 function Shimmer({ className }: { className: string }) {
-  return <div className={`animate-pulse rounded-media bg-butter-100 ${className}`} />;
+  return <div className={`shimmer rounded-media ${className}`} />;
 }
 
 export default function SettingsLoading() {

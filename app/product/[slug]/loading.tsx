@@ -1,8 +1,9 @@
 import { BentoGrid } from "@/components/bento/BentoGrid";
 import { BentoTile } from "@/components/bento/BentoTile";
+import { SkeletonHero } from "@/components/product/SkeletonHero";
 
 function Shimmer({ className }: { className: string }) {
-  return <div className={`animate-pulse rounded-media bg-butter-100 ${className}`} />;
+  return <div className={`shimmer rounded-media ${className}`} />;
 }
 
 export default function ProductLoading() {
@@ -12,7 +13,7 @@ export default function ProductLoading() {
       <Shimmer className="mb-4 h-5 w-56" />
       <BentoGrid>
         <BentoTile cols={6} rows={2} className="gap-6 sm:flex-row">
-          <Shimmer className="h-56 w-full sm:h-auto sm:w-[230px]" />
+          <SkeletonHero className="h-56 w-full shrink-0 sm:h-auto sm:min-h-[260px] sm:w-[230px]" />
           <div className="flex-1">
             <Shimmer className="h-3 w-24" />
             <Shimmer className="mt-3 h-10 w-full" />

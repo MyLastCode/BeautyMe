@@ -35,6 +35,7 @@ export function ProductCard({
           alt={`${product.brand} ${product.name}`}
           tone={tone}
           className={imageClassName}
+          morph={product.slug}
         />
         {pct && (
           <Badge variant="discount" className="absolute left-2 top-2">

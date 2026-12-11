@@ -172,6 +172,7 @@ function ResultTile({ product, viewer, tone }: { product: ProductSummary; viewer
             alt={`${product.brand} ${product.name}`}
             tone={tone}
             className="h-[180px]"
+            morph={product.slug}
             sizes="(min-width: 1280px) 240px, (min-width: 768px) 45vw, 90vw"
           />
           {pct && (

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { AlertActions, AlertCard, alertSummary } from "@/components/alerts/AlertCard";
+import { HitCelebration } from "@/components/alerts/HitCelebration";
 import { BentoGrid } from "@/components/bento/BentoGrid";
 import { BentoTile } from "@/components/bento/BentoTile";
 import { ProductImage } from "@/components/product/ProductImage";
@@ -114,6 +115,7 @@ export default async function WatchlistPage({ searchParams }: PageProps<"/watchl
 function PriceHitCard({ alert, email }: { alert: WatchedAlert; email: string | null }) {
   return (
     <BentoTile cols={6} rows={2} tone="blush-200" padding="promo" as="article" aria-labelledby={`hit-${alert.id}`}>
+      <HitCelebration alertId={alert.id} className="left-1/2 top-[45%]" />
       <div className="flex h-full flex-col gap-5 sm:flex-row">
         <ProductImage
           src={alert.product.imageUrl}

@@ -32,7 +32,7 @@ export function SetAlertModal({
   const triggerContent: ReactNode =
     trigger === "bell" ? (
       <>
-        <BellIcon size={18} />
+        <BellIcon size={18} className="origin-top group-hover:animate-wiggle" />
         <span className="sr-only">Set a price alert for {title}</span>
       </>
     ) : (
@@ -40,7 +40,7 @@ export function SetAlertModal({
     );
   const triggerClasses = cn(
     trigger === "bell"
-      ? "flex size-10 items-center justify-center rounded-full bg-blush-100 text-cocoa-800 hover:bg-blush-200"
+      ? "group flex size-10 items-center justify-center rounded-full bg-blush-100 text-cocoa-800 hover:bg-blush-200"
       : "text-small font-semibold text-cocoa-500 underline-offset-2 hover:underline",
     triggerClassName,
   );

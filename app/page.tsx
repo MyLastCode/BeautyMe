@@ -5,10 +5,11 @@ import { ProductCard } from "@/components/product/ProductCard";
 import { ButtonLink } from "@/components/ui/Button";
 import { ChipLink } from "@/components/ui/Chip";
 import { ArrowRightIcon, BellIcon } from "@/components/ui/icons";
+import { CountUp } from "@/components/ui/CountUp";
 import { SearchBar } from "@/components/ui/SearchBar";
 import { cn } from "@/lib/cn";
 import { getCategoryCounts, getDeals, getRetailers, getWeeklySavings } from "@/lib/data/catalog";
-import { formatMoneyWhole, initials } from "@/lib/format";
+import { initials } from "@/lib/format";
 import { popularSearches, trendingSearches } from "@/lib/site";
 
 const steps = [
@@ -56,9 +57,9 @@ export default async function HomePage() {
       </BentoTile>
 
       {/* Price alert promo — c8 r0, 4×2 */}
-      <BentoTile cols={4} rows={2} tone="blush-100" padding="promo" aria-labelledby="promo-title">
+      <BentoTile cols={4} rows={2} tone="blush-100" padding="promo" aria-labelledby="promo-title" className="group">
         <span className="flex size-12 items-center justify-center rounded-full bg-white text-cocoa-500">
-          <BellIcon size={24} />
+          <BellIcon size={24} className="origin-top group-hover:animate-wiggle" />
         </span>
         <h2 id="promo-title" className="mt-5 text-h3">
           Never miss a price drop
@@ -130,7 +131,7 @@ export default async function HomePage() {
         </h2>
         {savings > 0 ? (
           <>
-            <p className="mt-auto text-price-l font-semibold tabular-nums">{formatMoneyWhole(savings)}</p>
+            <CountUp value={savings} className="mt-auto block text-price-l font-semibold tabular-nums" />
             <p className="text-small text-cocoa-600">in price drops our alerts caught</p>
           </>
         ) : (
