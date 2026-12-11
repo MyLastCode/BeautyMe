@@ -10,7 +10,7 @@ import { BudgetExceeded, reserveSearch } from "../_shared/budget.ts";
 import { hasSecret, json } from "../_shared/http.ts";
 import { ingestProduct } from "../_shared/ingest.ts";
 import { normalizedKey, normalizeQuery } from "../_shared/match.ts";
-import { immersiveProduct, searchShopping, type ShoppingResult } from "../_shared/serpapi.ts";
+import { immersiveProduct, isResaleListing, searchShopping, type ShoppingResult } from "../_shared/serpapi.ts";
 import { supabaseAdmin } from "../_shared/supabaseAdmin.ts";
 
 const envInt = (name: string, fallback: number) => {
@@ -105,6 +105,7 @@ function pickCandidates(results: ShoppingResult[], max: number) {
   const picked: ShoppingResult[] = [];
   for (const r of results) {
     if (!r.immersive_product_page_token) continue;
+    if (isResaleListing(r.title, r.source)) continue;
     const key = r.product_id ?? normalizedKey("", r.title);
     if (seen.has(key)) continue;
     seen.add(key);

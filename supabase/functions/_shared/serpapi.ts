@@ -86,6 +86,19 @@ export async function immersiveProduct(pageToken: string): Promise<ImmersiveProd
   return { ...p, stores: Array.isArray(p.stores) ? p.stores : [] };
 }
 
+// Resale and secondhand marketplaces: their listings are used, bundled or
+// counterfeit-prone, so their prices would mislead a new-price comparison.
+const RESALE_SITE =
+  /\b(ebay|poshmark|mercari|depop|thredup|vinted|grailed|offerup|tradesy|therealreal|whatnot|swappa|kidizen|curtsy)\b/i;
+const RESALE_TITLE =
+  /'s closet\b|\bpm-\d|\blots?\b(?! of)|\bpre-?owned\b|\bused\b|\brefurbished\b|\brenewed\b|\bopen box\b|\bdamaged\b|\bnwob\b|\bnwt\b/i;
+const RESALE_TAG = /\b(used|pre-?owned|refurbished|renewed|open box)\b/i;
+
+/** True for a Shopping result that is a secondhand, refurbished or bulk-lot listing. */
+export function isResaleListing(title: string, source?: string): boolean {
+  return RESALE_TITLE.test(title) || (!!source && RESALE_SITE.test(source));
+}
+
 /** Stores → offers: keep only http(s) merchant links with a price; one offer per domain (cheapest). */
 export function storesToOffers(stores: ImmersiveStore[]): NormalizedOffer[] {
   const byDomain = new Map<string, NormalizedOffer>();
@@ -101,6 +114,8 @@ export function storesToOffers(stores: ImmersiveStore[]): NormalizedOffer[] {
     if (/(^|\.)google\./.test(url.hostname)) continue; // not a merchant page
 
     const domain = url.hostname.replace(/^www\./, "").toLowerCase();
+    if (RESALE_SITE.test(domain) || RESALE_SITE.test(s.name)) continue;
+    if ((s.tags ?? []).some((t) => RESALE_TAG.test(t))) continue;
     const shipping =
       typeof s.shipping_extracted === "number"
         ? s.shipping_extracted
