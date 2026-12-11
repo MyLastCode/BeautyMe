@@ -68,10 +68,26 @@ Deno.serve(async (req) => {
     }
   }
 
-  // check-alerts is added in Milestone 5 and will be invoked here.
-  console.log("fetch-prices", JSON.stringify(summary));
-  return json(summary);
+  // Spec §2 step 5: tell watchers about drops. Runs even when nothing was
+  // refreshed, so alerts on prices changed by other paths still go out.
+  const alerts = await runCheckAlerts(req.headers.get("x-cron-secret")!);
+  console.log("fetch-prices", JSON.stringify({ ...summary, alerts }));
+  return json({ ...summary, alerts });
 });
+
+async function runCheckAlerts(cronSecret: string): Promise<unknown> {
+  try {
+    const res = await fetch(`${Deno.env.get("SUPABASE_URL")}/functions/v1/check-alerts`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "x-cron-secret": cronSecret },
+      body: "{}",
+      signal: AbortSignal.timeout(120_000),
+    });
+    return await res.json().catch(() => ({ status: res.status }));
+  } catch (e) {
+    return { error: String(e instanceof Error ? e.message : e) };
+  }
+}
 
 /** Stored token first; if Google expired it, re-find the product with one Shopping search. */
 async function loadProduct(
