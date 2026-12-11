@@ -522,8 +522,10 @@ export type Database = {
           highest_list_price: number | null
           id: string | null
           image_url: string | null
+          is_priced: boolean | null
           lowest_price: number | null
           name: string | null
+          price_lookup_failed_at: string | null
           retailer_count: number | null
           slug: string | null
         }
@@ -634,8 +636,10 @@ export type Database = {
           highest_list_price: number | null
           id: string | null
           image_url: string | null
+          is_priced: boolean | null
           lowest_price: number | null
           name: string | null
+          price_lookup_failed_at: string | null
           retailer_count: number | null
           slug: string | null
         }[]
