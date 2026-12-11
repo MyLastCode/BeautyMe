@@ -28,14 +28,15 @@ export function SearchBar({
       role="search"
       className={cn(
         "flex shrink-0 items-center border border-cocoa-800/10 bg-white transition-shadow focus-within:border-cocoa-500 focus-within:shadow-tile",
-        lg ? "h-16 rounded-search pl-5 pr-2" : "h-11 rounded-control pl-4 pr-1",
+        lg ? "h-16 rounded-search pl-4 pr-2 sm:pl-5" : "h-11 rounded-control pl-4 pr-1",
         className,
       )}
     >
       <label htmlFor={inputId} className="sr-only">
         Search products
       </label>
-      {lg && <SearchIcon size={22} className="mr-3 shrink-0 text-cocoa-400" />}
+      {/* Phones: the button already carries the icon, so the text gets the room. */}
+      {lg && <SearchIcon size={22} className="mr-3 hidden shrink-0 text-cocoa-400 sm:block" />}
       <input
         id={inputId}
         name="q"
@@ -45,8 +46,9 @@ export function SearchBar({
         placeholder={PLACEHOLDER}
         autoComplete="off"
         className={cn(
-          "min-w-0 flex-1 bg-transparent text-cocoa-800 outline-none [&::-webkit-search-cancel-button]:hidden",
-          lg ? "text-body-l" : "text-small",
+          "min-w-0 flex-1 text-ellipsis bg-transparent text-cocoa-800 outline-none [&::-webkit-search-cancel-button]:hidden",
+          // 16px minimum below md: iOS Safari zooms the page into smaller inputs on focus.
+          lg ? "text-body sm:text-body-l" : "text-body md:text-small",
         )}
       />
       <button

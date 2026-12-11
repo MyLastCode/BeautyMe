@@ -31,7 +31,9 @@ export function PriceChart({ points, now }: { points: PricePoint[]; now: number 
   const lo = Math.min(...prices);
   const hi = Math.max(...prices);
   const pad = Math.max((hi - lo) * 0.25, hi * 0.04);
-  const start = now - range * 86_400_000;
+  // Start the axis where tracking began when that's inside the range, so a few
+  // days of history fill the chart instead of hugging its right edge.
+  const start = Math.min(Math.max(now - range * 86_400_000, data[0]?.t ?? 0), now - 86_400_000);
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">

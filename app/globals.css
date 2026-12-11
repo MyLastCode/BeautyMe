@@ -306,6 +306,17 @@
   }
 }
 
+/* Phones: a page with its own big search (Home) doesn't need the header's too. */
+@media (width < 48rem) {
+  body:has(#hero-search) form:has(#header-search) {
+    display: none;
+  }
+  /* Keep the footer clear of a fixed bottom bar (product page "Buy" bar). */
+  body:has([data-sticky-bar]) {
+    padding-bottom: calc(72px + env(safe-area-inset-bottom));
+  }
+}
+
 @utility container-page {
   width: 100%;
   max-width: calc(1200px + 2 * 20px);

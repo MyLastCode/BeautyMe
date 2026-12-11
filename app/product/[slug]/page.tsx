@@ -78,7 +78,7 @@ export default async function ProductPage({ params, searchParams }: PageProps<"/
   const hidden = listings.slice(VISIBLE_STORES);
 
   return (
-    <div className="pb-24 md:pb-0">
+    <div>
       <nav aria-label="Breadcrumb" className="mb-4 text-small text-cocoa-600">
         <ol className="flex flex-wrap items-center gap-1.5">
           <li>
@@ -304,7 +304,10 @@ export default async function ProductPage({ params, searchParams }: PageProps<"/
 
       {/* Mobile sticky buy bar */}
       {best && bestPrice != null && (
-        <div className="fixed inset-x-0 bottom-0 z-20 flex items-center gap-3 border-t border-cocoa-800/10 bg-white px-5 py-3 shadow-tile md:hidden">
+        <div
+          data-sticky-bar
+          className="fixed inset-x-0 bottom-0 z-20 flex items-center gap-3 border-t border-cocoa-800/10 bg-white px-5 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] shadow-tile md:hidden"
+        >
           <a
             href={`/go/${best.id}`}
             rel="nofollow sponsored noopener"

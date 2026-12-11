@@ -37,6 +37,18 @@ export function Header() {
           </Suspense>
         </div>
       </div>
+      {/* Phones and tablets: the same links, as a quiet row under the logo and search. */}
+      <nav aria-label="Main" className="mt-3 lg:hidden">
+        <ul className="flex items-center gap-5 text-small font-medium text-cocoa-600">
+          {nav.map((item) => (
+            <li key={item.href}>
+              <Link href={item.href} className="inline-block py-1 hover:text-cocoa-800">
+                {item.label}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </nav>
     </header>
   );
 }

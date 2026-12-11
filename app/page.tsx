@@ -82,7 +82,7 @@ export default async function HomePage() {
             href="/search?sort=deals"
             className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap text-small font-semibold text-cocoa-500 hover:text-cocoa-600"
           >
-            See all deals <ArrowRightIcon size={16} />
+            See all<span className="max-sm:sr-only"> deals</span> <ArrowRightIcon size={16} />
           </Link>
         </div>
         <div className="mt-4 grid flex-1 grid-cols-2 gap-3 md:grid-cols-2 xl:grid-cols-4">

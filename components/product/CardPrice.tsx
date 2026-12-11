@@ -18,7 +18,8 @@ export function CardPrice({ product, className }: { product: ProductSummary; cla
 
   return (
     <p className={cn("flex flex-wrap items-baseline gap-x-2", className)}>
-      <span className="text-price-l font-semibold tracking-tight tabular-nums">{formatMoney(price)}</span>
+      {/* Phones show cards two across, where Price L would crowd out the name. */}
+      <span className="text-price-m font-semibold tracking-tight tabular-nums sm:text-price-l">{formatMoney(price)}</span>
       {was != null && (
         <s className="text-small text-cocoa-600 tabular-nums">
           <span className="sr-only">was </span>
