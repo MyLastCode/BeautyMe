@@ -91,8 +91,22 @@ export async function immersiveProduct(pageToken: string): Promise<ImmersiveProd
 const RESALE_SITE =
   /\b(ebay|poshmark|mercari|depop|thredup|vinted|grailed|offerup|tradesy|therealreal|whatnot|swappa|kidizen|curtsy)\b/i;
 const RESALE_TITLE =
-  /'s closet\b|\bpm-\d|\blots?\b(?! of)|\bpre-?owned\b|\bused\b|\brefurbished\b|\brenewed\b|\bopen box\b|\bdamaged\b|\bnwob\b|\bnwt\b/i;
-const RESALE_TAG = /\b(used|pre-?owned|refurbished|renewed|open box)\b/i;
+  /'s closet\b|\bpm-\d|\blots?\b(?! of)|\bpre-?owned\b|\bused\b|\brefurbished\b|\brenewed\b|\brestored\b|\breconditioned\b|\bopen box\b|\bdamaged\b|\bnwob\b|\bnwt\b/i;
+const RESALE_TAG = /\b(used|pre-?owned|refurbished|renewed|restored|reconditioned|open box)\b/i;
+const RESALE_URL = /(refurbish|renewed|restored|recondition|pre-?owned|open-?box)/i;
+
+// With this many offers, one far below the median is almost never a real new
+// unit (restored, missing parts, counterfeit, or a different item).
+const MIN_OFFERS_FOR_OUTLIER_CHECK = 4;
+const OUTLIER_FRACTION = 0.45;
+
+function dropPriceOutliers(offers: NormalizedOffer[]): NormalizedOffer[] {
+  if (offers.length < MIN_OFFERS_FOR_OUTLIER_CHECK) return offers;
+  const prices = offers.map((o) => o.price).sort((a, b) => a - b);
+  const mid = Math.floor(prices.length / 2);
+  const median = prices.length % 2 ? prices[mid] : (prices[mid - 1] + prices[mid]) / 2;
+  return offers.filter((o) => o.price >= median * OUTLIER_FRACTION);
+}
 
 /** True for a Shopping result that is a secondhand, refurbished or bulk-lot listing. */
 export function isResaleListing(title: string, source?: string): boolean {
@@ -116,6 +130,7 @@ export function storesToOffers(stores: ImmersiveStore[]): NormalizedOffer[] {
     const domain = url.hostname.replace(/^www\./, "").toLowerCase();
     if (RESALE_SITE.test(domain) || RESALE_SITE.test(s.name)) continue;
     if ((s.tags ?? []).some((t) => RESALE_TAG.test(t))) continue;
+    if (RESALE_URL.test(url.pathname)) continue;
     const shipping =
       typeof s.shipping_extracted === "number"
         ? s.shipping_extracted
@@ -140,5 +155,5 @@ export function storesToOffers(stores: ImmersiveStore[]): NormalizedOffer[] {
     const prev = byDomain.get(domain);
     if (!prev || offer.price < prev.price) byDomain.set(domain, offer);
   }
-  return [...byDomain.values()];
+  return dropPriceOutliers([...byDomain.values()]);
 }

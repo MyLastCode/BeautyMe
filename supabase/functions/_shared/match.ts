@@ -97,7 +97,7 @@ const CATEGORY_RULES: [string, RegExp][] = [
   ["nails", /\b(nail|polish|manicure|cuticle|gel kit)\b/i],
   ["fragrance", /\b(perfume|eau de|parfum|cologne|fragrance|body mist|hair mist|perfume mist)\b/i],
   ["hair", /\b(shampoo|conditioner|hair|scalp|olaplex|curl cream|dry shampoo|leave-in)\b/i],
-  ["makeup", /\b(mascara|blush|lipstick|lip gloss|lip liner|foundation|concealer|eyeliner|eyeshadow|bronzer|highlighter|primer|setting spray|brow|powder|lip tint|lip stain)\b/i],
+  ["makeup", /\b(mascara|lash|blush|lipstick|lip gloss|gloss|luminizer|lip liner|lip oil|lip plump\w*|foundation|concealer|eyeliner|eyeshadow|bronzer|contour|highlighter|primer|setting spray|brow|powder|lip tint|lip stain)\b/i],
   ["body", /\b(body (lotion|wash|cream|butter|oil|scrub)|bum bum|hand cream|deodorant)\b/i],
   ["skincare", /\b(serum|moisturi[sz]er|cream|cleanser|toner|sunscreen|spf|retinol|mask|lip balm|lip sleeping|eye cream|exfoliant|niacinamide|vitamin c|hyaluronic)\b/i],
 ];
