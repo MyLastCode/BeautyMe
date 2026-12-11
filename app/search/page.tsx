@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { BentoGrid } from "@/components/bento/BentoGrid";
 import { BentoTile } from "@/components/bento/BentoTile";
+import { CardPrice, storeCountLabel } from "@/components/product/CardPrice";
 import { ProductImage } from "@/components/product/ProductImage";
 import { SearchFilters, type FilterState } from "@/components/search/SearchFilters";
 import { Badge } from "@/components/ui/Badge";
@@ -10,7 +11,7 @@ import { ChipLink } from "@/components/ui/Chip";
 import { BellIcon } from "@/components/ui/icons";
 import { SearchBar } from "@/components/ui/SearchBar";
 import { getBrands, searchCatalog, type SortKey } from "@/lib/data/catalog";
-import { discountPercent, formatMoney } from "@/lib/format";
+import { discountPercent } from "@/lib/format";
 import { popularSearches } from "@/lib/site";
 import { categoryLabel, isCategory, type ProductSummary } from "@/lib/types";
 
@@ -166,20 +167,11 @@ function ResultTile({ product, tone }: { product: ProductSummary; tone: "butter"
             </Badge>
           )}
         </div>
-        <p className="mt-3 text-caption font-medium uppercase tracking-wider text-cocoa-400">{product.brand}</p>
-        <h2 className="mt-0.5 line-clamp-2 font-sans text-body font-semibold group-hover:text-cocoa-600">
-          {product.name}
+        <CardPrice product={product} className="mt-3" />
+        <h2 className="mt-1 line-clamp-2 font-sans text-body text-cocoa-800 group-hover:text-cocoa-600">
+          <span className="font-semibold">{product.brand}</span> {product.name}
         </h2>
-        <p className="mt-auto flex items-baseline gap-2 pt-2">
-          <span className="text-price-m font-semibold tabular-nums">
-            {product.lowest_price != null ? formatMoney(product.lowest_price) : "Out of stock"}
-          </span>
-          {product.lowest_price != null && (
-            <span className="text-small text-cocoa-600">
-              Lowest of {product.retailer_count} {product.retailer_count === 1 ? "store" : "stores"}
-            </span>
-          )}
-        </p>
+        <p className="mt-auto pt-2 text-small font-medium text-cocoa-600">{storeCountLabel(product)}</p>
       </Link>
       <Link
         href={`${href}#price-alert`}

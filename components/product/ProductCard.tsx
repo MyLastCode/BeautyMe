@@ -1,10 +1,12 @@
 import Link from "next/link";
 import { Badge } from "@/components/ui/Badge";
 import { cn } from "@/lib/cn";
-import { discountPercent, formatMoney } from "@/lib/format";
+import { discountPercent } from "@/lib/format";
 import type { ProductSummary } from "@/lib/types";
+import { CardPrice, storeCountLabel } from "./CardPrice";
 import { ProductImage } from "./ProductImage";
 
+/** Compact product card. Hierarchy: price first, then what it is, then where. */
 export function ProductCard({
   product,
   tone = "butter",
@@ -17,9 +19,7 @@ export function ProductCard({
   className?: string;
 }) {
   const pct =
-    product.lowest_price != null
-      ? discountPercent(product.lowest_price, product.best_list_price)
-      : null;
+    product.lowest_price != null ? discountPercent(product.lowest_price, product.best_list_price) : null;
 
   return (
     <Link
@@ -42,20 +42,11 @@ export function ProductCard({
           </Badge>
         )}
       </div>
-      <p className="mt-2.5 text-caption font-medium uppercase tracking-wider text-cocoa-400">
-        {product.brand}
-      </p>
-      <h3 className="mt-0.5 line-clamp-2 font-sans text-body font-semibold group-hover:text-cocoa-600">
-        {product.name}
+      <CardPrice product={product} className="mt-2.5" />
+      <h3 className="mt-1 line-clamp-2 font-sans text-small text-cocoa-800 group-hover:text-cocoa-600">
+        <span className="font-semibold">{product.brand}</span> {product.name}
       </h3>
-      <p className="mt-auto pt-1.5 text-price-m font-semibold tabular-nums">
-        {product.lowest_price != null ? formatMoney(product.lowest_price) : "Out of stock"}
-      </p>
-      <p className="text-small text-cocoa-600">
-        {product.lowest_price != null
-          ? `Lowest of ${product.retailer_count} ${product.retailer_count === 1 ? "store" : "stores"}`
-          : "Check back soon"}
-      </p>
+      <p className="mt-auto pt-1.5 text-caption font-medium text-cocoa-600">{storeCountLabel(product)}</p>
     </Link>
   );
 }
