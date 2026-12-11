@@ -11,17 +11,20 @@ export function BentoGrid({
   children,
   className,
   as: Tag = "div",
+  fluidRows = false,
 }: {
   children: ReactNode;
   className?: string;
   as?: "div" | "section" | "main";
+  /** Let desktop rows grow past 180px, for tiles whose content length varies. */
+  fluidRows?: boolean;
 }) {
   return (
     <Tag
       className={cn(
         "grid grid-cols-1 gap-4",
         "md:grid-flow-dense md:grid-cols-6 md:auto-rows-[minmax(180px,auto)] md:gap-5",
-        "xl:grid-cols-12 xl:auto-rows-[180px]",
+        fluidRows ? "xl:grid-cols-12" : "xl:grid-cols-12 xl:auto-rows-[180px]",
         className,
       )}
     >

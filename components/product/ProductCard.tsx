@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Badge } from "@/components/ui/Badge";
 import { cn } from "@/lib/cn";
 import { discountPercent, formatMoney } from "@/lib/format";
-import type { ProductSummary } from "@/lib/mock-data";
+import type { ProductSummary } from "@/lib/types";
 import { ProductImage } from "./ProductImage";
 
 export function ProductCard({
@@ -16,7 +16,10 @@ export function ProductCard({
   imageClassName?: string;
   className?: string;
 }) {
-  const pct = discountPercent(product.lowest_price, product.highest_list_price);
+  const pct =
+    product.lowest_price != null
+      ? discountPercent(product.lowest_price, product.best_list_price)
+      : null;
 
   return (
     <Link
@@ -46,10 +49,12 @@ export function ProductCard({
         {product.name}
       </h3>
       <p className="mt-auto pt-1.5 text-price-m font-semibold tabular-nums">
-        {formatMoney(product.lowest_price)}
+        {product.lowest_price != null ? formatMoney(product.lowest_price) : "Out of stock"}
       </p>
       <p className="text-small text-cocoa-600">
-        Lowest of {product.retailer_count} stores
+        {product.lowest_price != null
+          ? `Lowest of ${product.retailer_count} ${product.retailer_count === 1 ? "store" : "stores"}`
+          : "Check back soon"}
       </p>
     </Link>
   );
