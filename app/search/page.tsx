@@ -8,7 +8,8 @@ import { MoreStores } from "@/components/search/MoreStores";
 import { SearchFilters, type FilterState } from "@/components/search/SearchFilters";
 import { Badge } from "@/components/ui/Badge";
 import { ChipLink } from "@/components/ui/Chip";
-import { BellIcon } from "@/components/ui/icons";
+import { SetAlertModal } from "@/components/alerts/SetAlertModal";
+import { getSessionUser } from "@/lib/auth";
 import { SearchBar } from "@/components/ui/SearchBar";
 import { getBrands, searchCatalog, type SortKey } from "@/lib/data/catalog";
 import { discountPercent } from "@/lib/format";
@@ -61,10 +62,12 @@ export async function generateMetadata({ searchParams }: PageProps<"/search">): 
 export default async function SearchPage({ searchParams }: PageProps<"/search">) {
   const sp = await searchParams;
   const f = parse(sp);
-  const [results, brands] = await Promise.all([
+  const [results, brands, user] = await Promise.all([
     searchCatalog({ ...f, categories: f.categories.filter(isCategory) }),
     getBrands(),
+    getSessionUser(),
   ]);
+  const viewer: Viewer = { signedIn: Boolean(user), email: user?.email ?? null, returnTo: searchHref(sp) };
 
   const heading = f.q
     ? `${results.length} ${results.length === 1 ? "result" : "results"} for “${f.q}”`
@@ -132,20 +135,30 @@ export default async function SearchPage({ searchParams }: PageProps<"/search">)
             </div>
           </BentoTile>
         ) : (
-          firstBatch.map((p, i) => <ResultTile key={p.id} product={p} tone={i % 2 ? "blush" : "butter"} />)
+          firstBatch.map((p, i) => <ResultTile key={p.id} product={p} viewer={viewer} tone={i % 2 ? "blush" : "butter"} />)
         )}
 
         <MoreStoresTile query={f.q} auto={Boolean(f.q) && results.length < 3} />
 
         {rest.map((p, i) => (
-          <ResultTile key={p.id} product={p} tone={i % 2 ? "butter" : "blush"} />
+          <ResultTile key={p.id} product={p} viewer={viewer} tone={i % 2 ? "butter" : "blush"} />
         ))}
       </BentoGrid>
     </>
   );
 }
 
-function ResultTile({ product, tone }: { product: ProductSummary; tone: "butter" | "blush" }) {
+type Viewer = { signedIn: boolean; email: string | null; returnTo: string };
+
+/** Current search URL, so signing in from a bell comes back here. */
+function searchHref(sp: Record<string, string | string[] | undefined>) {
+  const qs = new URLSearchParams();
+  for (const [k, v] of Object.entries(sp)) for (const one of [v].flat()) if (one != null) qs.append(k, one);
+  const s = qs.toString();
+  return s ? `/search?${s}` : "/search";
+}
+
+function ResultTile({ product, viewer, tone }: { product: ProductSummary; viewer: Viewer; tone: "butter" | "blush" }) {
   const pct =
     product.lowest_price != null ? discountPercent(product.lowest_price, product.best_list_price) : null;
   const href = `/product/${product.slug}`;
@@ -173,13 +186,18 @@ function ResultTile({ product, tone }: { product: ProductSummary; tone: "butter"
         </h2>
         <p className="mt-auto pt-2 text-small font-medium text-cocoa-600">{storeCountLabel(product)}</p>
       </Link>
-      <Link
-        href={`${href}#price-alert`}
-        aria-label={`Set a price alert for ${product.brand} ${product.name}`}
-        className="absolute right-8 top-8 z-10 flex size-10 items-center justify-center rounded-full bg-white text-cocoa-500 shadow-tile hover:bg-blush-50"
-      >
-        <BellIcon size={20} />
-      </Link>
+      {product.id && (
+        <div className="absolute right-8 top-8 z-10 rounded-full shadow-tile">
+          <SetAlertModal
+            productId={product.id}
+            product={{ brand: product.brand, name: product.name, imageUrl: product.image_url }}
+            currentPrice={product.lowest_price}
+            signedIn={viewer.signedIn}
+            email={viewer.email}
+            returnTo={viewer.returnTo}
+          />
+        </div>
+      )}
     </BentoTile>
   );
 }

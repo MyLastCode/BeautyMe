@@ -11,6 +11,8 @@ import { VariantPicker } from "@/components/product/VariantPicker";
 import { Badge } from "@/components/ui/Badge";
 import { buttonClasses } from "@/components/ui/Button";
 import { BellIcon } from "@/components/ui/icons";
+import { getSessionUser } from "@/lib/auth";
+import { getMyAlertForVariant } from "@/lib/data/alerts";
 import { getProductDetail, type Listing } from "@/lib/data/catalog";
 import { discountPercent, formatMoney, formatTimeAgo } from "@/lib/format";
 import { bestPriceSeries } from "@/lib/price-series";
@@ -57,7 +59,11 @@ export default async function ProductPage({ params, searchParams }: PageProps<"/
   const low90 = low90ByVariant[variant.id] ?? null;
   const series = bestPriceSeries(listings, history);
 
-  const now = await requestTime();
+  const [now, user, myAlert] = await Promise.all([
+    requestTime(),
+    getSessionUser(),
+    getMyAlertForVariant(variant.id),
+  ]);
   const lastChecked = listings
     .map((l) => l.last_checked_at)
     .filter((t): t is string => t != null)
@@ -161,7 +167,15 @@ export default async function ProductPage({ params, searchParams }: PageProps<"/
             <h2 id="alert-title" className="text-h3">Want it cheaper?</h2>
           </div>
           <div className="mt-4 flex flex-1 flex-col">
-            <AlertForm currentPrice={bestPrice} returnTo={returnTo} />
+            <AlertForm
+              key={variant.id}
+              variantId={variant.id}
+              currentPrice={bestPrice}
+              returnTo={returnTo}
+              signedIn={Boolean(user)}
+              email={user?.email}
+              existing={myAlert ? { mode: myAlert.alertType, target: myAlert.targetPrice } : null}
+            />
           </div>
         </BentoTile>
 
