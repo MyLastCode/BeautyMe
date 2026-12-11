@@ -1,6 +1,3 @@
-// Generated from Supabase project wjeusgfxrwnqzaaglbzg. Do not edit by hand.
-// Regenerate after schema changes (CLAUDE.md §3 rule 4).
-
 export type Json =
   | string
   | number
@@ -61,6 +58,7 @@ export type Database = {
           error: string | null
           id: number
           listing_id: string | null
+          previous_price: number | null
           price: number
           provider_id: string | null
           sent_at: string
@@ -73,6 +71,7 @@ export type Database = {
           error?: string | null
           id?: never
           listing_id?: string | null
+          previous_price?: number | null
           price: number
           provider_id?: string | null
           sent_at?: string
@@ -84,6 +83,7 @@ export type Database = {
           error?: string | null
           id?: never
           listing_id?: string | null
+          previous_price?: number | null
           price?: number
           provider_id?: string | null
           sent_at?: string
@@ -113,6 +113,28 @@ export type Database = {
           },
         ]
       }
+      ingest_requests: {
+        Row: {
+          created_at: string
+          id: number
+          ip_hash: string
+          query_norm: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: never
+          ip_hash: string
+          query_norm: string
+        }
+        Update: {
+          created_at?: string
+          id?: never
+          ip_hash?: string
+          query_norm?: string
+        }
+        Relationships: []
+      }
       listings: {
         Row: {
           affiliate_url: string | null
@@ -125,6 +147,7 @@ export type Database = {
           in_stock: boolean
           last_checked_at: string | null
           list_price: number | null
+          miss_count: number
           retailer_id: string
           shipping_cost: number | null
           source: string
@@ -143,6 +166,7 @@ export type Database = {
           in_stock?: boolean
           last_checked_at?: string | null
           list_price?: number | null
+          miss_count?: number
           retailer_id: string
           shipping_cost?: number | null
           source?: string
@@ -160,6 +184,7 @@ export type Database = {
           in_stock?: boolean
           last_checked_at?: string | null
           list_price?: number | null
+          miss_count?: number
           retailer_id?: string
           shipping_cost?: number | null
           source?: string
@@ -337,7 +362,9 @@ export type Database = {
           image_url: string | null
           is_tracked: boolean
           name: string
+          refresh_attempted_at: string | null
           search_vector: unknown
+          serp_page_token: string | null
           serp_product_id: string | null
           slug: string
           updated_at: string
@@ -353,7 +380,9 @@ export type Database = {
           image_url?: string | null
           is_tracked?: boolean
           name: string
+          refresh_attempted_at?: string | null
           search_vector?: never
+          serp_page_token?: string | null
           serp_product_id?: string | null
           slug: string
           updated_at?: string
@@ -368,7 +397,9 @@ export type Database = {
           image_url?: string | null
           is_tracked?: boolean
           name?: string
+          refresh_attempted_at?: string | null
           search_vector?: never
+          serp_page_token?: string | null
           serp_product_id?: string | null
           slug?: string
           updated_at?: string
@@ -385,6 +416,7 @@ export type Database = {
           phone_verified: boolean
           sms_opt_in: boolean
           sms_opt_in_at: string | null
+          unsubscribe_token: string
         }
         ComputedFields: never
         Insert: {
@@ -396,6 +428,7 @@ export type Database = {
           phone_verified?: boolean
           sms_opt_in?: boolean
           sms_opt_in_at?: string | null
+          unsubscribe_token?: string
         }
         Update: {
           created_at?: string
@@ -406,6 +439,7 @@ export type Database = {
           phone_verified?: boolean
           sms_opt_in?: boolean
           sms_opt_in_at?: string | null
+          unsubscribe_token?: string
         }
         Relationships: []
       }
@@ -440,13 +474,51 @@ export type Database = {
         }
         Relationships: []
       }
+      search_queries: {
+        Row: {
+          ingested_at: string
+          product_ids: string[]
+          query_norm: string
+        }
+        ComputedFields: never
+        Insert: {
+          ingested_at?: string
+          product_ids?: string[]
+          query_norm: string
+        }
+        Update: {
+          ingested_at?: string
+          product_ids?: string[]
+          query_norm?: string
+        }
+        Relationships: []
+      }
+      serpapi_usage: {
+        Row: {
+          calls: number
+          month: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          calls?: number
+          month: string
+          updated_at?: string
+        }
+        Update: {
+          calls?: number
+          month?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       v_product_summary: {
         Row: {
+          best_list_price: number | null
           brand: string | null
           category: string | null
-          best_list_price: number | null
           highest_list_price: number | null
           id: string | null
           image_url: string | null
@@ -502,12 +574,63 @@ export type Database = {
       }
     }
     Functions: {
+      check_app_secret: {
+        Args: { candidate: string; secret_name: string }
+        Returns: boolean
+      }
+      claim_due_alerts: {
+        Args: {
+          p_email_enabled: boolean
+          p_limit?: number
+          p_sms_enabled: boolean
+        }
+        Returns: {
+          alert_id: string
+          alert_type: string
+          email: string
+          listing_id: string
+          old_notified_at: string
+          old_notified_price: number
+          phone_e164: string
+          previous_price: number
+          price: number
+          product_brand: string
+          product_image: string
+          product_name: string
+          product_slug: string
+          retailer_name: string
+          send_email: boolean
+          send_sms: boolean
+          target_price: number
+          unsubscribe_token: string
+          user_id: string
+          variant_label: string
+        }[]
+      }
+      due_products: {
+        Args: { p_limit: number }
+        Returns: {
+          brand: string
+          id: string
+          name: string
+          serp_page_token: string
+          serp_product_id: string
+        }[]
+      }
+      find_similar_product: {
+        Args: { p_brand: string; p_min?: number; p_name: string }
+        Returns: string
+      }
+      release_alert: {
+        Args: { p_alert_id: string; p_at: string; p_price: number }
+        Returns: undefined
+      }
       search_products: {
         Args: { max_results?: number; q: string }
         Returns: {
+          best_list_price: number | null
           brand: string | null
           category: string | null
-          best_list_price: number | null
           highest_list_price: number | null
           id: string | null
           image_url: string | null
@@ -523,6 +646,12 @@ export type Database = {
           isSetofReturn: true
         }
       }
+      serpapi_try_consume: {
+        Args: { monthly_limit: number; n: number }
+        Returns: boolean
+      }
+      unsubscribe_email: { Args: { p_token: string }; Returns: boolean }
+      weekly_savings: { Args: Record<PropertyKey, never>; Returns: number }
     }
     Enums: {
       [_ in never]: never
